@@ -1,7 +1,7 @@
 import { type Batch, buildBatch, withVoices } from '@nemesismods/imperfectlab-core/build/batch'
 import { Effects } from '@nemesismods/imperfectlab-core/build/effects'
 import { impersonationData } from '@nemesismods/imperfectlab-core/build/impersonate'
-import { colorInt, healthCharacters, type Progress, zCharacters } from '@nemesismods/imperfectlab-core/build/patch'
+import { airThrowCharacter, colorInt, healthCharacters, type Progress, zCharacters } from '@nemesismods/imperfectlab-core/build/patch'
 import * as ui from '@nemesismods/imperfectlab-core/build/ui'
 import { LabError } from '@nemesismods/imperfectlab-core/errors'
 import * as D from '@nemesismods/imperfectlab-core/game/dol'
@@ -11,6 +11,7 @@ import { resizeLanczos } from '@nemesismods/imperfectlab-core/image/resample'
 import type { RgbaImage } from '@nemesismods/imperfectlab-core/image/rgba'
 import * as nottool from '@nemesismods/imperfectlab-core/mnroi/nottool'
 import type { Model } from '@nemesismods/imperfectlab-core/model/glb'
+import { airThrows, throwReturns } from '@nemesismods/imperfectlab-core/package/imperfect'
 import { renameBig } from '@nemesismods/imperfectlab-core/xbox/big'
 import { type Converted, convertFiles, convertHud, convertSounds, gcFiles } from '@nemesismods/imperfectlab-core/xbox/convert'
 import type { XboxDisc } from '@nemesismods/imperfectlab-core/xbox/disc'
@@ -109,6 +110,8 @@ function exportTogether(source: GameSource, xbox: XboxDisc, chars: Batch, progre
       if (!sfx.has(c.ui.ready_voice)) throw new LabError(`the Xbox select screen has no voice ${c.ui.ready_voice}`)
       info.push(`VOICE ${sfx.get(c.ui.ready_voice)!}`)
     }
+    if (throwReturns(c)) info.push('THROWRETURN')
+    if (airThrows(c)) info.push(`AIRTHROW ${airThrowCharacter(c).drop.toFixed(4)}`)
     files.set(C(c, '.character'), bytes(info.join('\r\n') + '\r\n'))
     const pics = (gcThumbs ? gcTilePictures(gcThumbs, id, baseSel) : null) ?? tilePictures(xThumbs, baseSel)
     const fit = pics.map((im) => (im.width === tileW && im.height === tileH ? im : resizeLanczos(im, tileW, tileH))) as [RgbaImage, RgbaImage]
@@ -141,7 +144,7 @@ function exportTogether(source: GameSource, xbox: XboxDisc, chars: Batch, progre
   convertHud(source, xbox, gc, out)
 
   progress('Sound banks', 0, 0)
-  convertSounds(xbox, batch, out)
+  convertSounds(source, xbox, batch, out)
 
   progress('Roster', 0, 0)
   const lines = ['# internal\tdisplay\tstats\talt stats']
@@ -151,6 +154,7 @@ function exportTogether(source: GameSource, xbox: XboxDisc, chars: Batch, progre
   }
   files.set('characters/roster.txt', bytes(lines.join('\r\n') + '\r\n'))
   if (chars.some((c) => c.zButton?.impersonate?.moves)) files.set('characters/impersonate.bin', D.impersonationTableXbox(source.dol, impersonationData()))
+  if (r.shields.length) files.set('characters/shield.bin', D.shieldTableLE(r.shields))
   const hs = healthCharacters(batch, RECOMP)
   if (hs.length) files.set('characters/health.bin', D.healthTableLE(hs))
   const zs = zCharacters(batch)
@@ -230,7 +234,7 @@ function pieces(source: GameSource, xbox: XboxDisc, c: Batch[number], ex: Recomp
     hud = piece
   }
   if (hud) out.set(C('_hud.xsh'), hud)
-  for (const [file, ext] of [['gun.bin', '.gun'], ['laser.bin', '.laser'], ['health.bin', '.health']]) {
+  for (const [file, ext] of [['gun.bin', '.gun'], ['laser.bin', '.laser'], ['health.bin', '.health'], ['shield.bin', '.shield']]) {
     const d = take(`characters/${file}`)
     if (d) out.set(C(ext), d)
   }

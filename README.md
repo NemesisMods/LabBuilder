@@ -7,7 +7,7 @@ Original code by sXe_Wolverine on Discord. Provided to EsotericEngineer to publi
 
 ## Targets
 
-**Xbox Recomp (15Cyber)**: [15Cyber's Windows port](https://github.com/15Cyber/marvel-nemesis-recomp) of the Xbox version. It needs [Turlin Engine](https://github.com/NemesisMods/TurlinEngine) v47 (V1.5) or newer installed in the port.
+**Xbox Recomp (15Cyber)**: [15Cyber's Windows port](https://github.com/15Cyber/marvel-nemesis-recomp) of the Xbox version. It needs [Turlin Engine](https://github.com/NemesisMods/TurlinEngine) v48 (V1.6) or newer installed in the port.
 
 How it works:
 

@@ -8,9 +8,9 @@ describe('Xbox Recomp', () => {
   it('lists the main.dol features Turlin Engine does not have yet', () => {
     const c = newCharacter()
     expect(unsupported(c)).toEqual([])
-    c.baseMoves = { air_throw: true, throw_return: true }
+    c.baseMoves = { air_throw: true, throw_return: true, shield_throw: { return: 'fly_back' } }
     c.gameplay = { energy_regen: 0 }
-    expect(unsupported(c)).toEqual(['air baton throw', 'baton return'])
+    expect(unsupported(c)).toEqual([])
   })
 
   it('notes how supported features differ on Xbox Recomp', () => {
@@ -28,8 +28,8 @@ describe('Xbox Recomp', () => {
     expect(await engineVersion(port)).toBe(0)
     port.files.set('logs/roster.log', ascii('roster extension v46\r\n'))
     expect(await engineVersion(port)).toBe(46)
-    port.files.set('MarvelNemesis.dll', ascii('MZ....roster extension v47 ...'))
-    expect(await engineVersion(port)).toBe(47)
+    port.files.set('MarvelNemesis.dll', ascii('MZ....roster extension v48 ...'))
+    expect(await engineVersion(port)).toBe(48)
   })
 
   it('installs a character, drops what its last build wrote and no longer needs, and keeps the order', async () => {
