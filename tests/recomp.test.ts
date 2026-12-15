@@ -9,7 +9,7 @@ describe('Xbox Recomp', () => {
     const c = newCharacter()
     expect(unsupported(c)).toEqual([])
     c.baseMoves = { air_throw: true, throw_return: true, shield_throw: { return: 'fly_back' } }
-    c.gameplay = { energy_regen: 0 }
+    c.gameplay = { energy_regen: 0, glide: true }
     expect(unsupported(c)).toEqual([])
   })
 
@@ -28,8 +28,8 @@ describe('Xbox Recomp', () => {
     expect(await engineVersion(port)).toBe(0)
     port.files.set('logs/roster.log', ascii('roster extension v46\r\n'))
     expect(await engineVersion(port)).toBe(46)
-    port.files.set('MarvelNemesis.dll', ascii('MZ....roster extension v48 ...'))
-    expect(await engineVersion(port)).toBe(48)
+    port.files.set('MarvelNemesis.dll', ascii('MZ....roster extension v49 ...'))
+    expect(await engineVersion(port)).toBe(49)
   })
 
   it('installs a character, drops what its last build wrote and no longer needs, and keeps the order', async () => {
