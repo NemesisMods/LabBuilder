@@ -4,6 +4,7 @@ import { type Entry, forgetHandle, newId, permission, setHandle, setList } from 
 import { useEffect, useMemo, useState } from 'react'
 import { check, type PortCheck } from './recomp/check'
 import { ENGINE_NAME, ENGINE_RELEASES, ENGINE_VERSION } from './recomp/install'
+import { FIRST_STAGE, MAX_ARENAS } from './recomp/packages'
 import { limits, RECOMP, unsupported } from './recomp/target'
 import { build } from './ui/build'
 import { canPick, pickDisc, pickPort, readDisc, type RememberedDisc } from './ui/disc'
@@ -27,6 +28,7 @@ export default function App() {
   const list = useList('builder-characters')
   const labList = useList('lab-characters')
   const arenas = useList('arenas')
+  const addons = useList('addons')
   const [disc] = useHandle<RememberedDisc>('gamecube-disc')
   const [port] = useHandle<FileSystemDirectoryHandle>('recomp-port')
   const [status, setStatus] = useState<{ port: FileSystemDirectoryHandle; access: PermissionState; info: PortCheck | null } | null>(null)
@@ -81,6 +83,28 @@ export default function App() {
     if (d) await setHandle('gamecube-disc', d)
   }
 
+  const onProgress = (stage: string, done: number, total: number) => {
+    setBusy(stage)
+    setProgress([done, total])
+  }
+
+  const runPackages = async () => {
+    if (!port) return
+    setError(null)
+    setLog('')
+    setBusy('Starting...')
+    setProgress([0, 0])
+    try {
+      if ((await permission(port, 'readwrite', true)) !== 'granted') throw new Error(`no permission to write into ${port.name}`)
+      const pick = (e: Entry) => ({ source: e.source, bytes: e.bytes })
+      setLog(await build({ kind: 'packages', port, arenas: arenas.map(pick), addons: addons.map(pick) }, onProgress))
+      await inspect(port, false)
+    } catch (e) {
+      setError(errorText(e))
+    }
+    setBusy(null)
+  }
+
   const run = async () => {
     if (!port || !disc) return
     setError(null)
@@ -90,10 +114,7 @@ export default function App() {
     try {
       if ((await permission(port, 'readwrite', true)) !== 'granted') throw new Error(`no permission to write into ${port.name}`)
       const d = await readDisc(disc)
-      const text = await build({ disc: d, port, characters: list.map((e) => e.bytes) }, (stage, done, total) => {
-        setBusy(stage)
-        setProgress([done, total])
-      })
+      const text = await build({ kind: 'characters', disc: d, port, characters: list.map((e) => e.bytes) }, onProgress)
       setLog(text)
       await inspect(port, false)
     } catch (e) {
@@ -104,6 +125,7 @@ export default function App() {
 
   const engineOk = info !== null && info.engine >= ENGINE_VERSION
   const portOk = info !== null && info.exe && info.iso !== null
+  const packagesReady = !busy && port !== null && access === 'granted' && portOk
   const ready = !busy && list.length > 0 && disc !== null && port !== null && access === 'granted' && portOk && [...rows.values()].every((r) => !r.error)
 
   return (
@@ -179,9 +201,15 @@ export default function App() {
         </div>
 
         <div className="card">
-          <h3>Arenas <span className="muted">{arenas.length}</span></h3>
-          {arenas.length === 0 ? <p className="muted">None yet: add them in Arena Lab.</p> : <ol>{arenas.map((a) => <li key={a.id}>{a.name}</li>)}</ol>}
-          <p className="muted">Installing arenas is not available yet.</p>
+          <h3>Arenas and add-ons <span className="muted">{arenas.length} of {MAX_ARENAS}, {addons.length}</span></h3>
+          {arenas.length + addons.length === 0 ? <p className="muted">None yet: add them in Arena Lab.</p> : (
+            <ul className="slots">
+              {arenas.map((a, i) => <li key={a.id}><span className="muted">Stage {FIRST_STAGE + i}:</span> {a.name}</li>)}
+              {addons.map((a) => <li key={a.id}><span className="muted">Add-on:</span> {a.name}</li>)}
+            </ul>
+          )}
+          <p className="muted">Makes the port's arenas and add-ons match these lists. Files you put into mods yourself are left alone.</p>
+          <div className="row"><button onClick={runPackages} disabled={!packagesReady}>Put arenas and add-ons into the port</button></div>
         </div>
 
         <div className="row">

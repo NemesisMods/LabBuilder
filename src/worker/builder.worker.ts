@@ -6,13 +6,15 @@ import { XboxDisc } from '@nemesismods/imperfectlab-core/xbox/disc'
 import { exportRecomp } from '../recomp/export'
 import { portFile, portFolder } from '../recomp/folder'
 import { ENGINE_NAME, ENGINE_VERSION, engineVersion, findXboxImage, install } from '../recomp/install'
+import { installPackages } from '../recomp/packages'
 import type { BuildReply, BuildRequest } from './protocol'
 
 declare const self: DedicatedWorkerGlobalScope
 
 const send = (m: BuildReply) => self.postMessage(m)
 
-self.onmessage = async ({ data: { id, disc, port, characters } }: MessageEvent<BuildRequest>) => {
+self.onmessage = async ({ data: req }: MessageEvent<BuildRequest>) => {
+  const { id, port } = req
   let last = 0
   const progress = (stage: string, done = 0, total = 0) => {
     const now = Date.now()
@@ -21,9 +23,15 @@ self.onmessage = async ({ data: { id, disc, port, characters } }: MessageEvent<B
     send({ id, progress: [stage, done, total] })
   }
   try {
-    const source = disc.kind === 'file' ? openGameImage(disc.file, disc.file.name) : openGameFolder(disc.files, disc.name)
     const folder = portFolder(port)
     const xbox = new XboxDisc(await portFile(port, await findXboxImage(folder)))
+    if (req.kind === 'packages') {
+      const notes = await installPackages(folder, xbox, await engineVersion(folder), req.arenas, req.addons, progress)
+      send({ id, result: [...notes, '', 'Start the game to see them.'].join('\n') })
+      return
+    }
+    const { disc, characters } = req
+    const source = disc.kind === 'file' ? openGameImage(disc.file, disc.file.name) : openGameFolder(disc.files, disc.name)
     const chars = characters.map((b) => load(b))
     const models = await Promise.all(chars.map((c) => (c.glb ? loadModel(c.glb) : undefined)))
     const ex = exportRecomp(source, xbox, chars, progress, models)
