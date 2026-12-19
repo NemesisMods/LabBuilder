@@ -33,13 +33,13 @@ export function TurlinGuide({ needed }: { needed: boolean }) {
       <ul>
         <li>"Build into the port" writes each character into mods/characters on its own, so the ones already there stay. Up to 27 join the 18 originals.</li>
         <li>To take one out, delete its .character file in mods/characters. The select-screen order is mods/characters/order.txt.</li>
-        <li>A stage download is a mods folder to copy into the port. Up to 17 join the 7 originals.</li>
+        <li>Arenas and the add-ons they use (such as chairs or blood) come from Arena Lab. "Put arenas and add-ons into the port" installs them. Up to 17 arenas join the 7 originals.</li>
         <li>Z-button actions are on the right bumper.</li>
       </ul>
       <h4>Updating, removing, trouble</h4>
       <ul>
         <li>To update, do steps 1, 3 and 4 again with the new zip. There's no need to uninstall first.</li>
-        <li>"Uninstall Turlin Engine.bat" puts the port back as it was and leaves the characters' and stages' own files in mods.</li>
+        <li>"Uninstall Turlin Engine.bat" puts the port back as it was and leaves the characters' and stages' own files in mods. To take arenas and add-ons out, remove them in Arena Lab and put them into the port again.</li>
         <li>If the installer stops, it changes nothing and says why in turlin_build/install_log.txt. If the memory upgrade doesn't fit your release of the port, run "Install Turlin Engine (no memory upgrade).bat".</li>
       </ul>
     </details>

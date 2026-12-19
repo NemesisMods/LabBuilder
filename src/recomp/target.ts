@@ -26,7 +26,7 @@ const LABELS: Record<DolFeature, string> = {
   glide: 'gliding',
 }
 
-// what Turlin Engine v50 does in place of ImperfectLab's main.dol patches
+// what Turlin Engine v190 does in place of ImperfectLab's main.dol patches
 export const SUPPORTED: ReadonlySet<DolFeature> = new Set<DolFeature>([
   'long_throw', 'stretch_return', 'charge_rate', 'air_throw', 'shield_throw', 'throw_damage', 'throw_return', 'sounds', 'z_energy', 'z_stealth', 'z_costume', 'z_stats', 'z_size',
   'z_bullet_time', 'damage_stages', 'gun', 'laser', 'impersonate_moves', 'glide',

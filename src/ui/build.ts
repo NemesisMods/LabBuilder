@@ -1,9 +1,11 @@
 import type { BuildReply, BuildRequest } from '../worker/protocol'
 
+type Request = BuildRequest extends infer R ? R extends unknown ? Omit<R, 'id'> : never : never
+
 let worker: Worker | null = null
 let next = 0
 
-export function build(req: Omit<BuildRequest, 'id'>, onProgress: (stage: string, done: number, total: number) => void): Promise<string> {
+export function build(req: Request, onProgress: (stage: string, done: number, total: number) => void): Promise<string> {
   worker ??= new Worker(new URL('../worker/builder.worker.ts', import.meta.url), { type: 'module' })
   const w = worker, id = ++next
   return new Promise((resolve, reject) => {
@@ -15,6 +17,6 @@ export function build(req: Omit<BuildRequest, 'id'>, onProgress: (stage: string,
       else reject(new Error(data.error))
     }
     w.addEventListener('message', on)
-    w.postMessage({ ...req, id } satisfies BuildRequest)
+    w.postMessage({ ...req, id } as BuildRequest)
   })
 }
