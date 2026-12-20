@@ -1,5 +1,6 @@
-import { defaultLaser, newCharacter } from '@nemesismods/imperfectlab-core/package/imperfect'
+import { defaultGun, defaultLaser, newCharacter } from '@nemesismods/imperfectlab-core/package/imperfect'
 import { describe, expect, it } from 'vitest'
+import { burstLine } from '../src/recomp/export'
 import { engineVersion, findXboxImage, install } from '../src/recomp/install'
 import { limits, unsupported } from '../src/recomp/target'
 import { ascii, MemoryFolder, str } from './helpers'
@@ -10,7 +11,17 @@ describe('Xbox Recomp', () => {
     expect(unsupported(c)).toEqual([])
     c.baseMoves = { air_throw: true, throw_return: true, shield_throw: { return: 'fly_back' } }
     c.gameplay = { energy_regen: 0, glide: true }
+    c.zButton = { stealth: null, costume: null, stats: null, size: null, bullet: null, gun: { ...defaultGun('right'), burst: { pellets: 7, spread: 10, cooldown: 5 } }, laser: null, impersonate: null, requires: {} }
     expect(unsupported(c)).toEqual([])
+  })
+
+  it("writes a burst gun's .burst line, with the reload clip's seconds", () => {
+    const c = newCharacter()
+    expect(burstLine(c)).toBeNull()
+    c.zButton = { stealth: null, costume: null, stats: null, size: null, bullet: null, gun: { ...defaultGun('right'), burst: { pellets: 7, spread: 10, cooldown: 5 } }, laser: null, impersonate: null, requires: {} }
+    expect(burstLine(c)).toBe('pellets 7 spread 10 cooldown 5')
+    c.zButton.gun!.burst!.reload = { file: 'animations/reload.glb', clip: 'reload' }
+    expect(() => burstLine(c)).toThrow(/reload clip/)
   })
 
   it('notes how supported features differ on Xbox Recomp', () => {
