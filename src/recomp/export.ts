@@ -11,7 +11,8 @@ import { resizeLanczos } from '@nemesismods/imperfectlab-core/image/resample'
 import type { RgbaImage } from '@nemesismods/imperfectlab-core/image/rgba'
 import * as nottool from '@nemesismods/imperfectlab-core/mnroi/nottool'
 import type { Model } from '@nemesismods/imperfectlab-core/model/glb'
-import { airThrows, throwReturns } from '@nemesismods/imperfectlab-core/package/imperfect'
+import { airThrows, gunOf, throwReturns } from '@nemesismods/imperfectlab-core/package/imperfect'
+import { clipList } from '@nemesismods/imperfectlab-core/build/moveanim'
 import { renameBig } from '@nemesismods/imperfectlab-core/xbox/big'
 import { type Converted, convertFiles, convertHud, convertSounds, gcFiles } from '@nemesismods/imperfectlab-core/xbox/convert'
 import type { XboxDisc } from '@nemesismods/imperfectlab-core/xbox/disc'
@@ -238,11 +239,27 @@ function pieces(source: GameSource, xbox: XboxDisc, c: Batch[number], ex: Recomp
     const d = take(`characters/${file}`)
     if (d) out.set(C(ext), d)
   }
+  const burst = burstLine(c)
+  if (burst) out.set(C('.burst'), bytes(burst + '\r\n'))
   for (const [p, d] of ex.files) out.set(p, d)
   out.set(C('.character'), bytes([`# ${c.displayName} (${I}): read by Turlin Engine when the game starts`, ...info].join('\r\n') + '\r\n'))
   const mine = [...out.keys()].filter((p) => p.toLowerCase() !== 'characters/impersonate.bin')
   out.set(C('.files.txt'), bytes(['# files Lab Builder wrote into mods for this character', ...mine, C('.files.txt')].join('\r\n') + '\r\n'))
   return { files: out, notes }
+}
+
+// Burst pellets, spread and cooldown, and the reload clip (action5)'s seconds
+export function burstLine(c: Batch[number]): string | null {
+  const b = gunOf(c)?.burst
+  if (!b) return null
+  const parts = [`pellets ${b.pellets}`, `spread ${b.spread}`, `cooldown ${b.cooldown}`]
+  if (b.reload) {
+    const data = c.files.get(b.reload.file)
+    const seconds = data && clipList(data).find((x) => x.name === b.reload!.clip)?.seconds
+    if (seconds === undefined) throw new LabError(`${c.displayName}: the gun's reload clip ${b.reload.clip} is not in ${b.reload.file}`)
+    parts.push(`reload ${Math.round(seconds * 1000) / 1000}`)
+  }
+  return parts.join(' ')
 }
 
 export function exportRecomp(source: GameSource, xbox: XboxDisc, chars: Batch, progress: Progress = () => {}, models: (Model | undefined)[] = []): RecompExport {
