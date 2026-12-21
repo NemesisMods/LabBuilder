@@ -1,6 +1,6 @@
 import { defaultGun, defaultLaser, newCharacter } from '@nemesismods/imperfectlab-core/package/imperfect'
 import { describe, expect, it } from 'vitest'
-import { burstLine } from '../src/recomp/export'
+import { burstLine, propsLines } from '../src/recomp/export'
 import { engineVersion, findXboxImage, install } from '../src/recomp/install'
 import { limits, unsupported } from '../src/recomp/target'
 import { ascii, MemoryFolder, str } from './helpers'
@@ -22,6 +22,19 @@ describe('Xbox Recomp', () => {
     expect(burstLine(c)).toBe('pellets 7 spread 10 cooldown 5')
     c.zButton.gun!.burst!.reload = { file: 'animations/reload.glb', clip: 'reload' }
     expect(() => burstLine(c)).toThrow(/reload clip/)
+  })
+
+  it('writes .props lines, one per held motion and grip', () => {
+    const k = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.2, 0.3]
+    const lines = propsLines({
+      internal: 'Synth', nodes: 66, props: [{ bone: 40, hand: 27, anchor: 65, bind: [0.1, -0.1, 1.4], k }],
+      lines: [{ prop: 0, motion: 47, grip: null }, { prop: 0, motion: 179, grip: 0 }], grips: [k],
+    })
+    expect(lines).toEqual([
+      'prop 40 27 47 65 0.1 -0.1 1.4 1 0 0 0 1 0 0 0 1 0.1 0.2 0.3',
+      'prop 40 27 179 65 0.1 -0.1 1.4 1 0 0 0 1 0 0 0 1 0.1 0.2 0.3',
+      'grip 40 179 1 0 0 0 1 0 0 0 1 0.1 0.2 0.3',
+    ])
   })
 
   it('notes how supported features differ on Xbox Recomp', () => {
