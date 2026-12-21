@@ -156,6 +156,7 @@ function exportTogether(source: GameSource, xbox: XboxDisc, chars: Batch, progre
   files.set('characters/roster.txt', bytes(lines.join('\r\n') + '\r\n'))
   if (chars.some((c) => c.zButton?.impersonate?.moves)) files.set('characters/impersonate.bin', D.impersonationTableXbox(source.dol, impersonationData()))
   if (r.shields.length) files.set('characters/shield.bin', D.shieldTableLE(r.shields))
+  for (const e of r.propsChars) files.set(`characters/${e.internal}.props`, bytes(propsLines(e).join('\r\n') + '\r\n'))
   const hs = healthCharacters(batch, RECOMP)
   if (hs.length) files.set('characters/health.bin', D.healthTableLE(hs))
   const zs = zCharacters(batch)
@@ -260,6 +261,18 @@ export function burstLine(c: Batch[number]): string | null {
     parts.push(`reload ${Math.round(seconds * 1000) / 1000}`)
   }
   return parts.join(' ')
+}
+
+// One prop line per held motion, then one grip line per move with its own grip
+export function propsLines(e: D.PropsCharacter): string[] {
+  const n = (v: number) => String(Math.round(v * 1e6) / 1e6)
+  return [
+    ...e.lines.map((l) => {
+      const p = e.props[l.prop]
+      return ['prop', p.bone, p.hand, l.motion, p.anchor, ...p.bind.map(n), ...p.k.map(n)].join(' ')
+    }),
+    ...e.lines.flatMap((l) => (l.grip === null ? [] : [['grip', e.props[l.prop].bone, l.motion, ...e.grips[l.grip].map(n)].join(' ')])),
+  ]
 }
 
 export function exportRecomp(source: GameSource, xbox: XboxDisc, chars: Batch, progress: Progress = () => {}, models: (Model | undefined)[] = []): RecompExport {
