@@ -157,6 +157,7 @@ function exportTogether(source: GameSource, xbox: XboxDisc, chars: Batch, progre
   if (chars.some((c) => c.zButton?.impersonate?.moves)) files.set('characters/impersonate.bin', D.impersonationTableXbox(source.dol, impersonationData()))
   if (r.shields.length) files.set('characters/shield.bin', D.shieldTableLE(r.shields))
   for (const e of r.propsChars) files.set(`characters/${e.internal}.props`, bytes(propsLines(e).join('\r\n') + '\r\n'))
+  for (const e of r.grenades) files.set(`characters/${e.internal}.grenade`, bytes(grenadeLines(e).join('\r\n') + '\r\n'))
   const hs = healthCharacters(batch, RECOMP)
   if (hs.length) files.set('characters/health.bin', D.healthTableLE(hs))
   const zs = zCharacters(batch)
@@ -273,6 +274,11 @@ export function propsLines(e: D.PropsCharacter): string[] {
     }),
     ...e.lines.flatMap((l) => (l.grip === null ? [] : [['grip', e.props[l.prop].bone, l.motion, ...e.grips[l.grip].map(n)].join(' ')])),
   ]
+}
+
+// The grenade's bone, fuse, and each throwing motion with its release time in ms
+export function grenadeLines(e: D.GrenadeCharacter): string[] {
+  return [`bone ${e.bone}`, `fuse ${e.fuse}`, ...e.throws.map((t) => `throw ${t.motion} ${Math.round(t.ms)}`)]
 }
 
 export function exportRecomp(source: GameSource, xbox: XboxDisc, chars: Batch, progress: Progress = () => {}, models: (Model | undefined)[] = []): RecompExport {

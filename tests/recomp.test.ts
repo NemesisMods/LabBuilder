@@ -1,6 +1,6 @@
-import { defaultGun, defaultLaser, newCharacter } from '@nemesismods/imperfectlab-core/package/imperfect'
+import { defaultGrenade, defaultGun, defaultLaser, newCharacter } from '@nemesismods/imperfectlab-core/package/imperfect'
 import { describe, expect, it } from 'vitest'
-import { burstLine, propsLines } from '../src/recomp/export'
+import { burstLine, grenadeLines, propsLines } from '../src/recomp/export'
 import { engineVersion, findXboxImage, install } from '../src/recomp/install'
 import { limits, unsupported } from '../src/recomp/target'
 import { ascii, MemoryFolder, str } from './helpers'
@@ -11,6 +11,7 @@ describe('Xbox Recomp', () => {
     expect(unsupported(c)).toEqual([])
     c.baseMoves = { air_throw: true, throw_return: true, shield_throw: { return: 'fly_back' } }
     c.gameplay = { energy_regen: 0, glide: true }
+    c.grenade = defaultGrenade(59)
     c.zButton = { stealth: null, costume: null, stats: null, size: null, bullet: null, gun: { ...defaultGun('right'), burst: { pellets: 7, spread: 10, cooldown: 5 } }, laser: null, impersonate: null, requires: {} }
     expect(unsupported(c)).toEqual([])
   })
@@ -35,6 +36,11 @@ describe('Xbox Recomp', () => {
       'prop 40 27 179 65 0.1 -0.1 1.4 1 0 0 0 1 0 0 0 1 0.1 0.2 0.3',
       'grip 40 179 1 0 0 0 1 0 0 0 1 0.1 0.2 0.3',
     ])
+  })
+
+  it('writes .grenade lines: bone, fuse, and each throw', () => {
+    const lines = grenadeLines({ internal: 'Synth', explosion: 'exp_SynthGrenade', bone: 59, nodes: 60, fuse: 3000, throws: [{ motion: 0x33, ms: 500 }, { motion: 0x3b, ms: 138.67 }] })
+    expect(lines).toEqual(['bone 59', 'fuse 3000', 'throw 51 500', 'throw 59 139'])
   })
 
   it('notes how supported features differ on Xbox Recomp', () => {
