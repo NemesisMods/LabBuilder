@@ -23,13 +23,13 @@ const LABELS: Record<DolFeature, string> = {
   z_energy: 'Z energy drain', z_stealth: 'Z fade and stealth', z_costume: 'Z costume change', z_stats: 'Z stat change', z_size: 'Z size change',
   z_bullet_time: 'Bullet Time', damage_stages: 'damage stages', gun: 'gun', laser: 'laser beam',
   impersonate_moves: "impersonation's moves", impersonate_model: "impersonation's model", impersonate_stats: "impersonation's stats",
-  glide: 'gliding', gun_burst: 'burst gun', gun_flash: 'muzzle flash', props: 'props held for moves', grenade: 'grenade',
+  glide: 'gliding', gun_burst: 'burst gun', gun_flash: 'muzzle flash', props: 'props held for moves', grenade: 'grenade', shot: 'shot from a prop', shot_pierce: 'piercing shot',
 }
 
-// what Turlin Engine v194 does in place of ImperfectLab's main.dol patches
+// what Turlin Engine v195 does in place of ImperfectLab's main.dol patches
 export const SUPPORTED: ReadonlySet<DolFeature> = new Set<DolFeature>([
   'long_throw', 'stretch_return', 'charge_rate', 'air_throw', 'shield_throw', 'throw_damage', 'throw_return', 'sounds', 'z_energy', 'z_stealth', 'z_costume', 'z_stats', 'z_size',
-  'z_bullet_time', 'damage_stages', 'gun', 'laser', 'impersonate_moves', 'glide', 'gun_burst', 'gun_flash', 'props', 'grenade',
+  'z_bullet_time', 'damage_stages', 'gun', 'laser', 'impersonate_moves', 'glide', 'gun_burst', 'gun_flash', 'props', 'grenade', 'shot', 'shot_pierce',
 ])
 
 export function unsupported(c: Character): string[] {

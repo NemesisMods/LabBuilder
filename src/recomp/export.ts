@@ -156,7 +156,10 @@ function exportTogether(source: GameSource, xbox: XboxDisc, chars: Batch, progre
   files.set('characters/roster.txt', bytes(lines.join('\r\n') + '\r\n'))
   if (chars.some((c) => c.zButton?.impersonate?.moves)) files.set('characters/impersonate.bin', D.impersonationTableXbox(source.dol, impersonationData()))
   if (r.shields.length) files.set('characters/shield.bin', D.shieldTableLE(r.shields))
-  for (const e of r.propsChars) files.set(`characters/${e.internal}.props`, bytes(propsLines(e).join('\r\n') + '\r\n'))
+  for (const e of r.propsChars) {
+    const lines = [...propsLines(e), ...pierceLines(r.shots.find((s) => s.internal === e.internal))]
+    files.set(`characters/${e.internal}.props`, bytes(lines.join('\r\n') + '\r\n'))
+  }
   for (const e of r.grenades) files.set(`characters/${e.internal}.grenade`, bytes(grenadeLines(e).join('\r\n') + '\r\n'))
   const hs = healthCharacters(batch, RECOMP)
   if (hs.length) files.set('characters/health.bin', D.healthTableLE(hs))
@@ -270,11 +273,14 @@ export function propsLines(e: D.PropsCharacter): string[] {
   return [
     ...e.lines.map((l) => {
       const p = e.props[l.prop]
-      return ['prop', p.bone, p.hand, l.motion, p.anchor, ...p.bind.map(n), ...p.k.map(n)].join(' ')
+      return ['prop', p.bone, l.hand ?? p.hand, l.motion, p.anchor, ...p.bind.map(n), ...p.k.map(n)].join(' ')
     }),
     ...e.lines.flatMap((l) => (l.grip === null ? [] : [['grip', e.props[l.prop].bone, l.motion, ...e.grips[l.grip].map(n)].join(' ')])),
   ]
 }
+
+// The shot's templates whose hits go to health, past the shield
+export const pierceLines = (s: D.ShotCharacter | undefined): string[] => (s?.pierce ?? []).map((name) => `pierce ${name}`)
 
 // The grenade's bone, fuse, and each throwing motion with its release time in ms
 export function grenadeLines(e: D.GrenadeCharacter): string[] {

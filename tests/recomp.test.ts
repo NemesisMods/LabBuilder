@@ -1,6 +1,6 @@
 import { defaultGrenade, defaultGun, defaultLaser, newCharacter } from '@nemesismods/imperfectlab-core/package/imperfect'
 import { describe, expect, it } from 'vitest'
-import { burstLine, grenadeLines, propsLines } from '../src/recomp/export'
+import { burstLine, grenadeLines, pierceLines, propsLines } from '../src/recomp/export'
 import { engineVersion, findXboxImage, install } from '../src/recomp/install'
 import { limits, unsupported } from '../src/recomp/target'
 import { ascii, MemoryFolder, str } from './helpers'
@@ -25,17 +25,25 @@ describe('Xbox Recomp', () => {
     expect(() => burstLine(c)).toThrow(/reload clip/)
   })
 
-  it('writes .props lines, one per held motion and grip', () => {
+  it('writes .props lines, one per held motion (in its own hand) and grip', () => {
     const k = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.2, 0.3]
     const lines = propsLines({
       internal: 'Synth', nodes: 66, props: [{ bone: 40, hand: 27, anchor: 65, bind: [0.1, -0.1, 1.4], k }],
-      lines: [{ prop: 0, motion: 47, grip: null }, { prop: 0, motion: 179, grip: 0 }], grips: [k],
+      lines: [{ prop: 0, motion: 47, grip: null }, { prop: 0, motion: 179, grip: 0 }, { prop: 0, motion: 162, grip: 0, hand: 47 }], grips: [k],
     })
     expect(lines).toEqual([
       'prop 40 27 47 65 0.1 -0.1 1.4 1 0 0 0 1 0 0 0 1 0.1 0.2 0.3',
       'prop 40 27 179 65 0.1 -0.1 1.4 1 0 0 0 1 0 0 0 1 0.1 0.2 0.3',
+      'prop 40 47 162 65 0.1 -0.1 1.4 1 0 0 0 1 0 0 0 1 0.1 0.2 0.3',
       'grip 40 179 1 0 0 0 1 0 0 0 1 0.1 0.2 0.3',
+      'grip 40 162 1 0 0 0 1 0 0 0 1 0.1 0.2 0.3',
     ])
+  })
+
+  it(".props pierce lines name the shot's templates", () => {
+    expect(pierceLines({ internal: 'Synth', pierce: ['proj_Synth0', 'proj_Synth1'] })).toEqual(['pierce proj_Synth0', 'pierce proj_Synth1'])
+    expect(pierceLines({ internal: 'Synth', pierce: [] })).toEqual([])
+    expect(pierceLines(undefined)).toEqual([])
   })
 
   it('writes .grenade lines: bone, fuse, and each throw', () => {
