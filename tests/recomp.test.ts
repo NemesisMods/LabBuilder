@@ -1,6 +1,6 @@
 import { defaultGrenade, defaultGun, defaultLaser, newCharacter } from '@nemesismods/imperfectlab-core/package/imperfect'
 import { describe, expect, it } from 'vitest'
-import { burstLine, grenadeLines, pierceLines, propsLines } from '../src/recomp/export'
+import { burstLine, grenadeLines, pierceLines, propsLines, wallLines } from '../src/recomp/export'
 import { engineVersion, findXboxImage, install } from '../src/recomp/install'
 import { limits, unsupported } from '../src/recomp/target'
 import { ascii, MemoryFolder, str } from './helpers'
@@ -10,7 +10,7 @@ describe('Xbox Recomp', () => {
     const c = newCharacter()
     expect(unsupported(c)).toEqual([])
     c.baseMoves = { air_throw: true, throw_return: true, shield_throw: { return: 'fly_back' } }
-    c.gameplay = { energy_regen: 0, glide: true }
+    c.gameplay = { energy_regen: 0, glide: true, wall_run_up: false, wall_dive_range: 11.2 }
     c.grenade = defaultGrenade(59)
     c.zButton = { stealth: null, costume: null, stats: null, size: null, bullet: null, gun: { ...defaultGun('right'), burst: { pellets: 7, spread: 10, cooldown: 5 } }, laser: null, impersonate: null, requires: {} }
     expect(unsupported(c)).toEqual([])
@@ -44,6 +44,18 @@ describe('Xbox Recomp', () => {
     expect(pierceLines({ internal: 'Synth', pierce: ['proj_Synth0', 'proj_Synth1'] })).toEqual(['pierce proj_Synth0', 'pierce proj_Synth1'])
     expect(pierceLines({ internal: 'Synth', pierce: [] })).toEqual([])
     expect(pierceLines(undefined)).toEqual([])
+  })
+
+  it('writes .props wall lines for a character on walls', () => {
+    const c = newCharacter()
+    c.base = 'daredevil'
+    expect(wallLines(c)).toEqual([])
+    c.gameplay = { wall_run_up: false, wall_dive_range: 11.2 }
+    expect(wallLines(c)).toEqual(['nowallup', 'walldive 11.2'])
+    c.base = 'spiderman'
+    expect(wallLines(c)).toEqual(['walldive 11.2'])
+    c.base = 'thing'
+    expect(wallLines(c)).toEqual([])
   })
 
   it('writes .grenade lines: bone, fuse, and each throw', () => {
