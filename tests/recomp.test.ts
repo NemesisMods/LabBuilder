@@ -1,6 +1,7 @@
 import { defaultGrenade, defaultGun, defaultLaser, newCharacter } from '@nemesismods/imperfectlab-core/package/imperfect'
 import { describe, expect, it } from 'vitest'
 import { burstLine, grenadeLines, pierceLines, propsLines, wallLines } from '../src/recomp/export'
+import { bloodLines, bloodNumber } from '../src/recomp/blood'
 import { engineVersion, findXboxImage, install } from '../src/recomp/install'
 import { limits, unsupported } from '../src/recomp/target'
 import { ascii, MemoryFolder, str } from './helpers'
@@ -56,6 +57,17 @@ describe('Xbox Recomp', () => {
     expect(wallLines(c)).toEqual(['walldive 11.2'])
     c.base = 'thing'
     expect(wallLines(c)).toEqual([])
+  })
+
+  it('writes .blood lines, and the nearest of the blood add-on\'s colors', () => {
+    const one = new Map([['clawFlesh', 'ib_a'], ['clawThng', 'ib_b']]), two = new Map([['clawFlesh', 'ib_c'], ['clawThng', 'ib_d']])
+    expect(bloodLines({ internal: 'Synth', copies: [one, two] })).toEqual(['clawFlesh ib_a ib_c', 'clawThng ib_b ib_d'])
+    const near = { '#FF0000': 0, '#30A010': 1, '#FF8000': 2, '#0000FF': 3, '#400000': 4, '#30A01000': 5, '#00FF00': 6, '#A020F0': 7 }
+    for (const [color, n] of Object.entries(near)) expect([color, bloodNumber(color)]).toEqual([color, n])
+    const c = newCharacter()
+    c.blood = { color: '#30A010', alt_color: '#A020F0' }
+    expect(unsupported(c)).toEqual([])
+    expect(limits(c)).toEqual(["with the blood add-on, the blood is the nearest of the add-on's own colors"])
   })
 
   it('writes .grenade lines: bone, fuse, and each throw', () => {

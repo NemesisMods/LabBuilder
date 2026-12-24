@@ -21,6 +21,7 @@ import * as SX from '@nemesismods/imperfectlab-core/xbox/shpx'
 import { ghostTexture } from '@nemesismods/imperfectlab-core/xbox/textures'
 import { gcArchive, gcPictures, gcTilePictures, tilePictures } from '@nemesismods/imperfectlab-core/xbox/tiles'
 import { readXpr, writeXpr } from '@nemesismods/imperfectlab-core/xbox/xpr'
+import { bloodLines, bloodNumber } from './blood'
 import { ENGINE_NAME, ENGINE_VERSION, type RecompExport } from './install'
 import { EFFECT_CACHE, RECOMP, unsupported } from './target'
 import { tileFile, tileSize } from './tile'
@@ -100,7 +101,7 @@ function exportTogether(source: GameSource, xbox: XboxDisc, chars: Batch, progre
   progress('Select screen', 0, 0)
   const xThumbs = xbox.entry(P + 'screens/clashCharSelect_thumbs.big')
   const gcThumbs = take(P + 'screens/clashCharSelect_thumbs.big')
-  take(P + 'screens/clashCharSelect.big'); take(P + 'main.big'); take(P + 'mainBE.big')
+  take(P + 'screens/clashCharSelect.big'); take(P + 'main.big'); take(P + 'mainBE.big'); take(P + ui.BACKGROUND)
   const sfx = sfxValues(xbox.entry(P + 'main.big'))
   const [tileW, tileH] = tileSize(xThumbs)
   const C = (c: { internalName: string }, tail: string) => `characters/${c.internalName}${tail}`
@@ -111,6 +112,8 @@ function exportTogether(source: GameSource, xbox: XboxDisc, chars: Batch, progre
       if (!sfx.has(c.ui.ready_voice)) throw new LabError(`the Xbox select screen has no voice ${c.ui.ready_voice}`)
       info.push(`VOICE ${sfx.get(c.ui.ready_voice)!}`)
     }
+    if (c.ui.background) info.push(`TINT ${c.ui.background.slice(1, 7).toUpperCase()}`)
+    if (c.blood) info.push(`BLOOD ${bloodNumber(c.blood.color)} ${bloodNumber(c.blood.alt_color)}`)
     if (throwReturns(c)) info.push('THROWRETURN')
     if (airThrows(c)) info.push(`AIRTHROW ${airThrowCharacter(c).drop.toFixed(4)}`)
     files.set(C(c, '.character'), bytes(info.join('\r\n') + '\r\n'))
@@ -162,6 +165,7 @@ function exportTogether(source: GameSource, xbox: XboxDisc, chars: Batch, progre
     if (lines.length) files.set(`characters/${c.internalName}.props`, bytes(lines.join('\r\n') + '\r\n'))
   }
   for (const e of r.grenades) files.set(`characters/${e.internal}.grenade`, bytes(grenadeLines(e).join('\r\n') + '\r\n'))
+  for (const e of r.bloods) files.set(`characters/${e.internal}.blood`, bytes(bloodLines(e).join('\r\n') + '\r\n'))
   const hs = healthCharacters(batch, RECOMP)
   if (hs.length) files.set('characters/health.bin', D.healthTableLE(hs))
   const zs = zCharacters(batch)
