@@ -22,6 +22,12 @@ describe('Xbox Recomp', () => {
     expect(burstLine(c)).toBeNull()
     c.zButton = { stealth: null, costume: null, stats: null, size: null, bullet: null, gun: { ...defaultGun('right'), burst: { pellets: 7, spread: 10, cooldown: 5 } }, laser: null, impersonate: null, requires: {} }
     expect(burstLine(c)).toBe('pellets 7 spread 10 cooldown 5')
+    c.zButton.gun!.cutscenes = true
+    expect(burstLine(c)).toBe('pellets 7 spread 10 cooldown 5 cutscene 1')
+    const { burst, ...plain } = c.zButton.gun!
+    c.zButton.gun = plain
+    expect(burstLine(c)).toBe('pellets 1 cutscene 1')
+    c.zButton.gun = { ...plain, burst, cutscenes: undefined }
     c.zButton.gun!.burst!.reload = { file: 'animations/reload.glb', clip: 'reload' }
     expect(() => burstLine(c)).toThrow(/reload clip/)
   })
