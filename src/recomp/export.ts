@@ -258,10 +258,11 @@ function pieces(source: GameSource, xbox: XboxDisc, c: Batch[number], ex: Recomp
   return { files: out, notes }
 }
 
-// Burst pellets, spread and cooldown, and the reload clip (action5)'s seconds
+// Burst pellets, spread and cooldown, the reload clip (action5)'s seconds, and whether cutscenes show the gun in the hand
 export function burstLine(c: Batch[number]): string | null {
-  const b = gunOf(c)?.burst
-  if (!b) return null
+  const g = gunOf(c), b = g?.burst
+  // one pellet is a plain gun
+  if (!b) return g?.cutscenes ? 'pellets 1 cutscene 1' : null
   const parts = [`pellets ${b.pellets}`, `spread ${b.spread}`, `cooldown ${b.cooldown}`]
   if (b.reload) {
     const data = c.files.get(b.reload.file)
@@ -269,6 +270,7 @@ export function burstLine(c: Batch[number]): string | null {
     if (seconds === undefined) throw new LabError(`${c.displayName}: the gun's reload clip ${b.reload.clip} is not in ${b.reload.file}`)
     parts.push(`reload ${Math.round(seconds * 1000) / 1000}`)
   }
+  if (g.cutscenes) parts.push('cutscene 1')
   return parts.join(' ')
 }
 
