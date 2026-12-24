@@ -24,14 +24,14 @@ const LABELS: Record<DolFeature, string> = {
   z_bullet_time: 'Bullet Time', damage_stages: 'damage stages', gun: 'gun', laser: 'laser beam',
   impersonate_moves: "impersonation's moves", impersonate_model: "impersonation's model", impersonate_stats: "impersonation's stats",
   glide: 'gliding', gun_burst: 'burst gun', gun_flash: 'muzzle flash', gun_cutscenes: 'gun in the hand in cutscenes', props: 'props held for moves', grenade: 'grenade', shot: 'shot from a prop', shot_pierce: 'piercing shot',
-  wall_run_up: 'no running up walls', wall_dive: 'super wall attack range', blood: 'blood color',
+  wall_run_up: 'no running up walls', wall_dive: 'super wall attack range', blood: 'blood color', cel: 'cel shading',
 }
 
-// what Turlin Engine v196 does in place of ImperfectLab's main.dol patches
+// what Turlin Engine v197 does in place of ImperfectLab's main.dol patches
 export const SUPPORTED: ReadonlySet<DolFeature> = new Set<DolFeature>([
   'long_throw', 'stretch_return', 'charge_rate', 'air_throw', 'shield_throw', 'throw_damage', 'throw_return', 'sounds', 'z_energy', 'z_stealth', 'z_costume', 'z_stats', 'z_size',
   'z_bullet_time', 'damage_stages', 'gun', 'laser', 'impersonate_moves', 'glide', 'gun_burst', 'gun_flash', 'gun_cutscenes', 'props', 'grenade', 'shot', 'shot_pierce',
-  'wall_run_up', 'wall_dive', 'blood',
+  'wall_run_up', 'wall_dive', 'blood', 'cel',
 ])
 
 export function unsupported(c: Character): string[] {
