@@ -1,7 +1,7 @@
 import { dolFeatures } from '@nemesismods/imperfectlab-core/build/features'
 import { defaultCel, defaultGrenade, defaultGun, defaultLaser, newCharacter, newMaterial } from '@nemesismods/imperfectlab-core/package/imperfect'
 import { describe, expect, it } from 'vitest'
-import { burstLine, grenadeLines, pierceLines, propsLines, wallLines } from '../src/recomp/export'
+import { burstLine, grenadeLines, pierceLines, propsLines, pullLines, wallLines } from '../src/recomp/export'
 import { bloodLines, bloodNumber } from '../src/recomp/blood'
 import { engineVersion, findXboxImage, install } from '../src/recomp/install'
 import { limits, unsupported } from '../src/recomp/target'
@@ -64,6 +64,19 @@ describe('Xbox Recomp', () => {
     expect(wallLines(c)).toEqual(['walldive 11.2'])
     c.base = 'thing'
     expect(wallLines(c)).toEqual([])
+  })
+
+  it('writes the .props line of a stretched ranged pickup', () => {
+    expect(pullLines(undefined)).toEqual([])
+    const arm = { internal: 'Synth', bone: 26, hand: 1, ground: true, fly: true }
+    expect(pullLines({ ...arm, stay: null })).toEqual(['pull 26 1 3 -1'])
+    expect(pullLines({ ...arm, stay: { bone: 39, ground: true, fly: false } })).toEqual(['pull 26 1 7 39'])
+    expect(pullLines({ ...arm, ground: false, stay: { bone: 39, ground: false, fly: true } })).toEqual(['pull 26 1 10 39'])
+    const c = newCharacter()
+    c.base = 'magneto'
+    c.moveReach = { WirePull: {} }
+    expect(dolFeatures(c)).toEqual(['range_pull'])
+    expect(unsupported(c)).toEqual([])
   })
 
   it('writes .blood lines, and the nearest of the blood add-on\'s colors', () => {
