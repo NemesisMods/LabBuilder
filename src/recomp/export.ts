@@ -161,7 +161,7 @@ function exportTogether(source: GameSource, xbox: XboxDisc, chars: Batch, progre
   if (r.shields.length) files.set('characters/shield.bin', D.shieldTableLE(r.shields))
   for (const c of batch) {
     const e = r.propsChars.find((p) => p.internal === c.internalName)
-    const lines = [...(e ? propsLines(e) : []), ...pierceLines(r.shots.find((s) => s.internal === c.internalName)), ...wallLines(c)]
+    const lines = [...(e ? propsLines(e) : []), ...pierceLines(r.shots.find((s) => s.internal === c.internalName)), ...wallLines(c), ...pullLines(r.pulls.find((p) => p.internal === c.internalName))]
     if (lines.length) files.set(`characters/${c.internalName}.props`, bytes(lines.join('\r\n') + '\r\n'))
   }
   for (const e of r.grenades) files.set(`characters/${e.internal}.grenade`, bytes(grenadeLines(e).join('\r\n') + '\r\n'))
@@ -288,6 +288,13 @@ export function propsLines(e: D.PropsCharacter): string[] {
 
 // The shot's templates whose hits go to health, past the shield
 export const pierceLines = (s: D.ShotCharacter | undefined): string[] => (s?.pierce ?? []).map((name) => `pierce ${name}`)
+
+// The stretched ranged pickup: 1 and 2 are WirePull and WirePullFly, 4 and 8 those that leave the last bone where it is.
+export function pullLines(e: D.PullCharacter | undefined): string[] {
+  if (!e) return []
+  const motions = (e.ground ? 1 : 0) | (e.fly ? 2 : 0) | (e.stay?.ground ? 4 : 0) | (e.stay?.fly ? 8 : 0)
+  return [`pull ${e.bone} ${e.hand} ${motions} ${e.stay?.bone ?? -1}`]
+}
 
 // No running up walls, and how far across the super wall attack homes
 export function wallLines(c: Character): string[] {
