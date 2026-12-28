@@ -1,5 +1,5 @@
 import { dolFeatures } from '@nemesismods/imperfectlab-core/build/features'
-import { defaultCel, defaultGrenade, defaultGun, defaultLaser, newCharacter, newMaterial } from '@nemesismods/imperfectlab-core/package/imperfect'
+import { clothPreset, defaultCel, defaultGrenade, defaultGun, defaultLaser, newCharacter, newMaterial } from '@nemesismods/imperfectlab-core/package/imperfect'
 import { describe, expect, it } from 'vitest'
 import { burstLine, grenadeLines, pierceLines, propsLines, pullLines, wallLines } from '../src/recomp/export'
 import { bloodLines, bloodNumber } from '../src/recomp/blood'
@@ -88,6 +88,14 @@ describe('Xbox Recomp', () => {
     c.blood = { color: '#30A010', alt_color: '#A020F0' }
     expect(unsupported(c)).toEqual([])
     expect(limits(c)).toEqual(["with the blood add-on, the blood is the nearest of the add-on's own colors"])
+  })
+
+  it('supports enhanced cloth', () => {
+    const c = newCharacter()
+    c.cloth = { pieces: [clothPreset('cape')] }
+    expect(dolFeatures(c)).toEqual(['cloth_depth'])
+    expect(unsupported(c)).toEqual([])
+    expect(limits(c)).toEqual([])
   })
 
   it('supports cel shading', () => {
