@@ -93,7 +93,7 @@ describe('Xbox Recomp', () => {
   it('supports enhanced cloth', () => {
     const c = newCharacter()
     c.cloth = { pieces: [clothPreset('cape')] }
-    expect(dolFeatures(c)).toEqual(['cloth_depth'])
+    expect(dolFeatures(c)).toEqual(['cloth_depth', 'cloth_body'])
     expect(unsupported(c)).toEqual([])
     expect(limits(c)).toEqual([])
   })
