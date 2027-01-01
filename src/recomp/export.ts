@@ -2,6 +2,7 @@ import { type Batch, buildBatch, withVoices } from '@nemesismods/imperfectlab-co
 import { Effects } from '@nemesismods/imperfectlab-core/build/effects'
 import { impersonationData } from '@nemesismods/imperfectlab-core/build/impersonate'
 import { airThrowCharacter, colorInt, healthCharacters, type Progress, zCharacters } from '@nemesismods/imperfectlab-core/build/patch'
+import { MENU_BANK } from '@nemesismods/imperfectlab-core/build/sounds'
 import * as ui from '@nemesismods/imperfectlab-core/build/ui'
 import { LabError } from '@nemesismods/imperfectlab-core/errors'
 import * as D from '@nemesismods/imperfectlab-core/game/dol'
@@ -11,7 +12,7 @@ import { resizeLanczos } from '@nemesismods/imperfectlab-core/image/resample'
 import type { RgbaImage } from '@nemesismods/imperfectlab-core/image/rgba'
 import * as nottool from '@nemesismods/imperfectlab-core/mnroi/nottool'
 import type { Model } from '@nemesismods/imperfectlab-core/model/glb'
-import { airThrows, type Character, gunOf, noWallRunUp, throwReturns, wallDiveRange } from '@nemesismods/imperfectlab-core/package/imperfect'
+import { airThrows, type Character, gunOf, noWallRunUp, throwReturns, voiceFile, wallDiveRange } from '@nemesismods/imperfectlab-core/package/imperfect'
 import { clipList } from '@nemesismods/imperfectlab-core/build/moveanim'
 import { renameBig } from '@nemesismods/imperfectlab-core/xbox/big'
 import { type Converted, convertFiles, convertHud, convertSounds, gcFiles } from '@nemesismods/imperfectlab-core/xbox/convert'
@@ -25,6 +26,7 @@ import { bloodLines, bloodNumber } from './blood'
 import { ENGINE_NAME, ENGINE_VERSION, type RecompExport } from './install'
 import { EFFECT_CACHE, RECOMP, unsupported } from './target'
 import { tileFile, tileSize } from './tile'
+import { voiceData } from './voice'
 
 const P = ui.P
 const text = (b: Uint8Array) => Array.from(b, (x) => String.fromCharCode(x)).join('')
@@ -101,14 +103,19 @@ function exportTogether(source: GameSource, xbox: XboxDisc, chars: Batch, progre
   progress('Select screen', 0, 0)
   const xThumbs = xbox.entry(P + 'screens/clashCharSelect_thumbs.big')
   const gcThumbs = take(P + 'screens/clashCharSelect_thumbs.big')
-  take(P + 'screens/clashCharSelect.big'); take(P + 'main.big'); take(P + 'mainBE.big'); take(P + ui.BACKGROUND)
+  take(P + 'screens/clashCharSelect.big'); take(P + 'main.big'); take(P + 'mainBE.big'); take(P + ui.BACKGROUND); take(MENU_BANK)
   const sfx = sfxValues(xbox.entry(P + 'main.big'))
   const [tileW, tileH] = tileSize(xThumbs)
   const C = (c: { internalName: string }, tail: string) => `characters/${c.internalName}${tail}`
   batch.forEach((c, i) => {
     const id = ui.NEW_ID + i, baseSel = R.BASES[c.base][1]
     const info = [`# ${c.displayName}`, `COLOR ${colorInt(c.nameColor)}`]
-    if (c.ui.ready_voice) {
+    const voice = voiceFile(c)
+    if (voice) {
+      const body = c.files.get(voice)
+      if (!body) throw new LabError(`the sound file ${voice} is missing`)
+      files.set(C(c, '_voice.ima'), voiceData(body))
+    } else if (c.ui.ready_voice) {
       if (!sfx.has(c.ui.ready_voice)) throw new LabError(`the Xbox select screen has no voice ${c.ui.ready_voice}`)
       info.push(`VOICE ${sfx.get(c.ui.ready_voice)!}`)
     }

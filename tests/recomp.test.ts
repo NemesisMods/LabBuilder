@@ -1,10 +1,13 @@
+import { encode, writeDsp } from '@nemesismods/imperfectlab-core/audio/dspadpcm'
 import { dolFeatures } from '@nemesismods/imperfectlab-core/build/features'
 import { clothPreset, defaultCel, defaultGrenade, defaultGun, defaultLaser, newCharacter, newMaterial } from '@nemesismods/imperfectlab-core/package/imperfect'
+import { imaDecode } from '@nemesismods/imperfectlab-core/xbox/abk'
 import { describe, expect, it } from 'vitest'
 import { burstLine, grenadeLines, pierceLines, propsLines, pullLines, wallLines } from '../src/recomp/export'
 import { bloodLines, bloodNumber } from '../src/recomp/blood'
 import { engineVersion, findXboxImage, install } from '../src/recomp/install'
 import { limits, unsupported } from '../src/recomp/target'
+import { voiceData } from '../src/recomp/voice'
 import { ascii, MemoryFolder, str } from './helpers'
 
 describe('Xbox Recomp', () => {
@@ -31,6 +34,16 @@ describe('Xbox Recomp', () => {
     c.zButton.gun = { ...plain, burst, cutscenes: undefined }
     c.zButton.gun!.burst!.reload = { file: 'animations/reload.glb', clip: 'reload' }
     expect(() => burstLine(c)).toThrow(/reload clip/)
+  })
+
+  it('writes an own selection sound as Xbox ADPCM', () => {
+    const rate = 24000, tone = Int16Array.from({ length: 12000 }, (_, i) => Math.round(8000 * Math.sin(2 * Math.PI * 440 * i / rate)))
+    const out = voiceData(writeDsp({ ...encode(tone), rate, loop: null, loopContext: { ps: 0, hist1: 0, hist2: 0 } })), v = new DataView(out.buffer)
+    expect(str(out.subarray(0, 4))).toBe('VOC1')
+    expect([v.getUint32(4, true), v.getUint32(8, true)]).toEqual([tone.length, rate])
+    expect(out).toHaveLength(12 + Math.ceil(tone.length / 64) * 36)
+    const back = imaDecode(out.subarray(12), tone.length)
+    expect(back.reduce((n, x, i) => n + Math.abs(x - tone[i]), 0) / back.length).toBeLessThan(300)
   })
 
   it('writes .props lines, one per held motion (in its own hand) and grip', () => {

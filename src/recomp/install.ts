@@ -10,8 +10,8 @@ export interface PortFolder {
 
 export interface RecompExport { files: Map<string, Uint8Array>; notes: string[] }
 
-export const ENGINE_VERSION = 200
-export const ENGINE_NAME = 'Turlin Engine V2.13.0'
+export const ENGINE_VERSION = 201
+export const ENGINE_NAME = 'Turlin Engine V2.14.0'
 export const ENGINE_RELEASES = 'https://github.com/NemesisMods/TurlinEngine/releases'
 // written by ImperfectLab exports before 1.82
 const OLD_LIST = 'mods/characters/imperfectlab-files.txt'
